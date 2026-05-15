@@ -1,0 +1,645 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>LabCoach - 微生物检验课程思政智能教学体</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: #e8f5e9;
+            padding: 15px;
+        }
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+        }
+        .header {
+            background: linear-gradient(135deg, #2e7d32, #1b5e20);
+            border-radius: 20px;
+            padding: 20px;
+            text-align: center;
+            margin-bottom: 20px;
+            color: white;
+        }
+        .header h1 { font-size: 28px; margin-bottom: 5px; }
+        .header p { font-size: 12px; opacity: 0.9; }
+        .user-card {
+            background: white;
+            border-radius: 16px;
+            padding: 15px;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        .user-avatar {
+            width: 50px;
+            height: 50px;
+            background: #c8e6c9;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+        }
+        .user-info { flex: 1; }
+        .user-name { font-size: 16px; font-weight: bold; display: block; }
+        .user-id { font-size: 12px; color: #999; display: block; }
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+        .stat-card {
+            background: white;
+            border-radius: 16px;
+            padding: 12px;
+            text-align: center;
+        }
+        .stat-number { font-size: 24px; font-weight: bold; color: #2e7d32; }
+        .stat-label { font-size: 11px; color: #666; margin-top: 5px; }
+        .section-title {
+            font-size: 18px;
+            font-weight: bold;
+            color: #2e7d32;
+            margin-bottom: 12px;
+        }
+        .case-list {
+            max-height: 500px;
+            overflow-y: auto;
+        }
+        .case-card {
+            background: white;
+            border-radius: 16px;
+            padding: 15px;
+            margin-bottom: 12px;
+            cursor: pointer;
+        }
+        .case-title { font-size: 15px; font-weight: bold; display: block; margin-bottom: 5px; }
+        .case-difficulty {
+            display: inline-block;
+            font-size: 10px;
+            padding: 2px 10px;
+            border-radius: 20px;
+            margin-bottom: 8px;
+        }
+        .difficulty-high { background: #ffebee; color: #c62828; }
+        .difficulty-mid { background: #fff3e0; color: #ef6c00; }
+        .difficulty-low { background: #e8f5e9; color: #2e7d32; }
+        .case-desc { font-size: 12px; color: #666; line-height: 1.4; }
+        .case-status { font-size: 11px; color: #4caf50; margin-top: 8px; display: block; }
+        .login-card {
+            background: white;
+            border-radius: 20px;
+            padding: 25px;
+            text-align: center;
+        }
+        .login-input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 12px;
+            font-size: 14px;
+            margin-bottom: 15px;
+        }
+        .login-btn {
+            background: #4caf50;
+            color: white;
+            border: none;
+            padding: 12px;
+            border-radius: 30px;
+            font-size: 16px;
+            font-weight: bold;
+            width: 100%;
+            cursor: pointer;
+        }
+        .btn-group {
+            display: flex;
+            gap: 15px;
+            margin-top: 20px;
+        }
+        .btn-prev, .btn-next {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            border-radius: 30px;
+            font-size: 14px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        .btn-prev { background: #9e9e9e; color: white; }
+        .btn-next { background: #ff9800; color: white; }
+        .btn-submit { background: #2196f3; }
+        .question-area {
+            background: white;
+            border-radius: 16px;
+            padding: 20px;
+            margin-bottom: 15px;
+        }
+        .question-title { font-size: 16px; font-weight: bold; margin-bottom: 10px; }
+        .question-desc { font-size: 14px; color: #333; margin-bottom: 15px; }
+        .question-hint { background: #fff3e0; padding: 10px; border-radius: 12px; font-size: 12px; margin-bottom: 15px; }
+        .answer-textarea {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 12px;
+            font-size: 14px;
+            font-family: inherit;
+            min-height: 120px;
+        }
+        .radio-group { margin-bottom: 10px; }
+        .radio-group label { display: block; padding: 10px; background: #f5f5f5; border-radius: 12px; margin-bottom: 8px; }
+        .score-text { font-size: 14px; font-weight: bold; color: #4caf50; text-align: center; margin-top: 10px; }
+        .step-progress {
+            display: flex;
+            gap: 5px;
+            margin-bottom: 20px;
+        }
+        .step-dot {
+            flex: 1;
+            text-align: center;
+            padding: 8px;
+            background: #f0f0f0;
+            border-radius: 30px;
+            font-size: 12px;
+        }
+        .step-dot.active { background: #ff9800; color: white; }
+        .step-dot.completed { background: #4caf50; color: white; }
+        .hidden { display: none; }
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.7);
+            z-index: 1000;
+            display: none;
+            overflow-y: auto;
+        }
+        .modal-content {
+            background: white;
+            margin: 50px 20px;
+            border-radius: 24px;
+            padding: 20px;
+        }
+        .history-item {
+            background: #f5f5f5;
+            border-radius: 12px;
+            padding: 12px;
+            margin-bottom: 10px;
+        }
+        .history-title { font-weight: bold; margin-bottom: 5px; }
+        .history-time { font-size: 11px; color: #999; }
+        .bottom-btn {
+            width: 100%;
+            padding: 12px;
+            border: none;
+            border-radius: 30px;
+            font-size: 14px;
+            font-weight: bold;
+            margin-top: 10px;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+<div class="container" id="app">
+    <!-- 登录界面 -->
+    <div id="loginView">
+        <div class="header">
+            <h1>🧫 LabCoach</h1>
+            <p>微生物检验课程思政智能教学体</p>
+        </div>
+        <div class="login-card">
+            <input type="text" id="studentId" class="login-input" placeholder="学号">
+            <input type="text" id="studentName" class="login-input" placeholder="姓名">
+            <input type="text" id="studentClass" class="login-input" placeholder="班级（选填）">
+            <button class="login-btn" onclick="login()">进入学习</button>
+        </div>
+    </div>
+
+    <!-- 主界面 -->
+    <div id="mainView" style="display:none">
+        <div class="header">
+            <h1>🧫 LabCoach</h1>
+            <p id="welcomeText">欢迎，学生</p>
+        </div>
+        <div class="stats-grid" id="statsGrid"></div>
+        <div class="section-title">📋 思政案例列表</div>
+        <div class="case-list" id="caseList"></div>
+        <button class="bottom-btn" style="background:#66bb6a" onclick="showHistory()">📚 学习历史</button>
+        <button class="bottom-btn" style="background:#f44336" onclick="logout()">退出登录</button>
+    </div>
+
+    <!-- 答题弹窗 -->
+    <div id="modal" class="modal">
+        <div class="modal-content">
+            <div class="step-progress" id="stepProgress"></div>
+            <div id="questionArea"></div>
+            <div class="btn-group" id="btnGroup"></div>
+            <div id="scoreInfo" class="score-text"></div>
+        </div>
+    </div>
+
+    <!-- 历史弹窗 -->
+    <div id="historyModal" class="modal">
+        <div class="modal-content">
+            <div style="font-size:18px; font-weight:bold; margin-bottom:15px">📚 学习历史</div>
+            <div id="historyList"></div>
+            <button class="bottom-btn" onclick="closeHistory()">关闭</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    // 案例数据
+    let casesData = { "cases": [] };
+    let currentUser = null;
+    let currentCase = null;
+    let currentStep = 0;
+    let stepScores = {};
+    let stepAnswers = {};
+    let userRecords = [];
+
+    // 加载案例数据
+    async function loadCases() {
+        try {
+            // 从云端加载最新案例（您需要替换成自己的地址）
+            const response = await fetch('labcoach_cases.json?_t=' + Date.now());
+            if (response.ok) {
+                casesData = await response.json();
+                localStorage.setItem('labcoach_cases', JSON.stringify(casesData));
+            } else {
+                const cached = localStorage.getItem('labcoach_cases');
+                if (cached) casesData = JSON.parse(cached);
+            }
+        } catch(e) {
+            const cached = localStorage.getItem('labcoach_cases');
+            if (cached) casesData = JSON.parse(cached);
+        }
+        
+        if (!casesData.cases || casesData.cases.length === 0) {
+            casesData = getDefaultCases();
+        }
+    }
+
+    // 默认案例
+    function getDefaultCases() {
+        return {
+            "cases": [
+                {
+                    "id": "case_001",
+                    "title": "🧫 微生物检验与生物安全 - 责任与担当",
+                    "chapter": "临床微生物学检验",
+                    "difficulty": "高级",
+                    "description": "某三甲医院检验科微生物室，一名实习生在处理疑似布鲁氏菌样本时，未在生物安全柜内操作，导致样本气溶胶暴露...",
+                    "steps": [
+                        {"id": 1, "name": "步骤1：生物安全违规识别", "description": "分析该实习生的操作违反了哪些生物安全规定", "type": "text", "keywords": ["生物安全柜", "报告", "防护"], "max_score": 20, "correct_answer": "违反规定：1.未在生物安全柜内处理高危样本 2.发生暴露后未立即报告", "explanation": "生物安全无小事"},
+                        {"id": 2, "name": "步骤2：思政反思", "description": "从思政角度，谈谈这件事给我们的启示", "type": "text", "keywords": ["责任", "担当", "诚信"], "max_score": 20, "correct_answer": "检验人的责任与担当体现在：对患者负责、对同事负责、对社会负责。", "explanation": "安全意识和责任担当是职业素养的核心"}
+                    ]
+                }
+            ]
+        };
+    }
+
+    // 保存用户数据
+    function saveUserData() {
+        const data = { user: currentUser, records: userRecords };
+        localStorage.setItem(`labcoach_${currentUser.id}`, JSON.stringify(data));
+    }
+
+    // 加载用户数据
+    function loadUserData(studentId) {
+        const saved = localStorage.getItem(`labcoach_${studentId}`);
+        if (saved) {
+            const data = JSON.parse(saved);
+            userRecords = data.records || [];
+        } else {
+            userRecords = [];
+        }
+    }
+
+    // 登录
+    async function login() {
+        const studentId = document.getElementById('studentId').value.trim();
+        const studentName = document.getElementById('studentName').value.trim();
+        const studentClass = document.getElementById('studentClass').value.trim();
+
+        if (!studentId || !studentName) {
+            alert('请填写学号和姓名');
+            return;
+        }
+
+        currentUser = { id: studentId, name: studentName, class: studentClass };
+        loadUserData(studentId);
+        await loadCases();
+        
+        document.getElementById('loginView').style.display = 'none';
+        document.getElementById('mainView').style.display = 'block';
+        document.getElementById('welcomeText').innerHTML = `欢迎，${studentName}（${studentId}）`;
+        
+        renderMainView();
+    }
+
+    // 退出登录
+    function logout() {
+        currentUser = null;
+        document.getElementById('loginView').style.display = 'block';
+        document.getElementById('mainView').style.display = 'none';
+    }
+
+    // 渲染主界面
+    function renderMainView() {
+        const completed = userRecords.filter(r => r.total_score > 0).length;
+        const totalScore = userRecords.reduce((sum, r) => sum + (r.total_score || 0), 0);
+        const avgScore = completed > 0 ? Math.round(totalScore / completed) : 0;
+        
+        document.getElementById('statsGrid').innerHTML = `
+            <div class="stat-card"><div class="stat-number">${completed}</div><div class="stat-label">完成案例</div></div>
+            <div class="stat-card"><div class="stat-number">${avgScore}</div><div class="stat-label">平均分</div></div>
+            <div class="stat-card"><div class="stat-number">${userRecords.length}</div><div class="stat-label">提交次数</div></div>
+        `;
+        
+        const caseList = document.getElementById('caseList');
+        caseList.innerHTML = '';
+        
+        for (const caseItem of casesData.cases) {
+            const completedFlag = userRecords.some(r => r.case_id === caseItem.id);
+            const diffClass = caseItem.difficulty === '高级' ? 'difficulty-high' : (caseItem.difficulty === '中级' ? 'difficulty-mid' : 'difficulty-low');
+            
+            const card = document.createElement('div');
+            card.className = 'case-card';
+            card.onclick = () => startCase(caseItem.id);
+            card.innerHTML = `
+                <div class="case-title">${caseItem.title}</div>
+                <span class="case-difficulty ${diffClass}">${caseItem.difficulty}</span>
+                <div class="case-desc">${caseItem.description.substring(0, 80)}...</div>
+                <span class="case-status">${completedFlag ? '✅ 已完成' : '📝 未开始'}</span>
+            `;
+            caseList.appendChild(card);
+        }
+    }
+
+    // 开始案例
+    function startCase(caseId) {
+        currentCase = casesData.cases.find(c => c.id === caseId);
+        if (!currentCase) return;
+        
+        const existing = userRecords.find(r => r.case_id === caseId);
+        if (existing) {
+            stepScores = existing.step_scores || {};
+            stepAnswers = existing.step_answers || {};
+        } else {
+            stepScores = {};
+            stepAnswers = {};
+        }
+        
+        currentStep = 0;
+        for (let i = 0; i < currentCase.steps.length; i++) {
+            if (!stepScores[i]) {
+                currentStep = i;
+                break;
+            }
+        }
+        
+        showQuestionModal();
+    }
+
+    // 显示答题弹窗
+    function showQuestionModal() {
+        const steps = currentCase.steps;
+        const step = steps[currentStep];
+        
+        // 进度条
+        let progressHtml = '';
+        for (let i = 0; i < steps.length; i++) {
+            let status = '';
+            if (stepScores[i]) status = 'completed';
+            else if (i === currentStep) status = 'active';
+            progressHtml += `<div class="step-dot ${status}">${i+1}</div>`;
+        }
+        document.getElementById('stepProgress').innerHTML = progressHtml;
+        
+        // 题目内容
+        let questionHtml = `
+            <div class="question-area">
+                <div class="question-title">${step.name}</div>
+                <div class="question-desc">${step.description}</div>
+        `;
+        
+        if (stepScores[currentStep] && step.hint) {
+            questionHtml += `<div class="question-hint">💡 提示：${step.hint}</div>`;
+        }
+        
+        if (step.type === 'text') {
+            const saved = stepAnswers[currentStep] ? stepAnswers[currentStep].text : '';
+            questionHtml += `<textarea id="textAnswer" class="answer-textarea" placeholder="请输入你的分析...">${saved || ''}</textarea>`;
+        } else if (step.type === 'choice') {
+            for (const opt of step.options) {
+                const checked = (stepAnswers[currentStep] && stepAnswers[currentStep].choice === opt) ? 'checked' : '';
+                questionHtml += `
+                    <div class="radio-group">
+                        <label>
+                            <input type="radio" name="choice" value="${opt}" ${checked}> ${opt}
+                        </label>
+                    </div>
+                `;
+            }
+        }
+        
+        if (stepScores[currentStep]) {
+            questionHtml += `<div class="score-text">✅ 已得分：${stepScores[currentStep]}/${step.max_score}分</div>`;
+        }
+        
+        questionHtml += `</div>`;
+        document.getElementById('questionArea').innerHTML = questionHtml;
+        
+        // 按钮
+        let btnHtml = '';
+        if (currentStep > 0) {
+            btnHtml += `<button class="btn-prev" onclick="prevQuestion()">◀ 上一题</button>`;
+        }
+        
+        if (stepScores[currentStep]) {
+            if (currentStep < steps.length - 1) {
+                btnHtml += `<button class="btn-next" onclick="nextQuestion()">下一题 ▶</button>`;
+            } else {
+                btnHtml += `<button class="btn-next btn-submit" onclick="submitAll()">提交作业</button>`;
+            }
+        } else {
+            btnHtml += `<button class="btn-next" onclick="submitCurrent()">提交答案</button>`;
+        }
+        
+        document.getElementById('btnGroup').innerHTML = btnHtml;
+        document.getElementById('modal').style.display = 'flex';
+    }
+
+    // 获取当前答案
+    function getCurrentAnswer() {
+        const step = currentCase.steps[currentStep];
+        if (step.type === 'text') {
+            const textarea = document.getElementById('textAnswer');
+            return { text: textarea ? textarea.value : '' };
+        } else if (step.type === 'choice') {
+            const radios = document.querySelectorAll('input[name="choice"]');
+            for (const radio of radios) {
+                if (radio.checked) return { choice: radio.value };
+            }
+            return { choice: '' };
+        }
+        return {};
+    }
+
+    // 评估答案
+    function evaluateAnswer(answer) {
+        const step = currentCase.steps[currentStep];
+        const maxScore = step.max_score;
+        
+        if (step.type === 'choice') {
+            return answer.choice === step.correct_answer ? maxScore : 0;
+        } else {
+            const keywords = step.keywords || [];
+            if (keywords.length === 0) return Math.floor(maxScore / 2);
+            const text = answer.text || '';
+            let matched = 0;
+            for (const kw of keywords) {
+                if (text.includes(kw)) matched++;
+            }
+            return Math.floor(matched / keywords.length * maxScore);
+        }
+    }
+
+    // 提交当前答案
+    function submitCurrent() {
+        const answer = getCurrentAnswer();
+        const step = currentCase.steps[currentStep];
+        
+        if (step.type === 'choice' && !answer.choice) {
+            alert('请选择一个选项');
+            return;
+        }
+        if (step.type === 'text' && (!answer.text || answer.text.length < 10)) {
+            alert('请输入分析内容（至少10字）');
+            return;
+        }
+        
+        const score = evaluateAnswer(answer);
+        stepScores[currentStep] = score;
+        stepAnswers[currentStep] = answer;
+        
+        alert(`得分：${score}/${step.max_score}分`);
+        showQuestionModal();
+    }
+
+    function nextQuestion() {
+        if (currentStep < currentCase.steps.length - 1) {
+            currentStep++;
+            showQuestionModal();
+        }
+    }
+
+    function prevQuestion() {
+        if (currentStep > 0) {
+            currentStep--;
+            showQuestionModal();
+        }
+    }
+
+    function submitAll() {
+        const totalScore = Object.values(stepScores).reduce((a, b) => a + b, 0);
+        const totalMax = currentCase.steps.reduce((a, b) => a + b.max_score, 0);
+        
+        const record = {
+            case_id: currentCase.id,
+            case_title: currentCase.title,
+            total_score: totalScore,
+            step_scores: stepScores,
+            step_answers: stepAnswers,
+            time: new Date().toLocaleString()
+        };
+        
+        const index = userRecords.findIndex(r => r.case_id === currentCase.id);
+        if (index >= 0) {
+            userRecords[index] = record;
+        } else {
+            userRecords.push(record);
+        }
+        
+        saveUserData();
+        
+        let reportHtml = `
+            <div style="font-size:14px; line-height:1.6;">
+            <strong>📊 作业分析报告</strong><br><br>
+            案例：${currentCase.title}<br>
+            总分：${totalScore}/${totalMax}分 (${Math.round(totalScore/totalMax*100)}%)<br><br>
+            <strong>📝 各题得分：</strong><br>
+        `;
+        
+        for (let i = 0; i < currentCase.steps.length; i++) {
+            const score = stepScores[i] || 0;
+            const max = currentCase.steps[i].max_score;
+            reportHtml += `${i+1}. ${currentCase.steps[i].name}：${score}/${max}分<br>`;
+        }
+        
+        reportHtml += `<br><strong>💪 学习建议：</strong><br>`;
+        if (totalScore >= totalMax * 0.8) {
+            reportHtml += `表现优秀，思政素养扎实！`;
+        } else if (totalScore >= totalMax * 0.6) {
+            reportHtml += `基本掌握，建议复习错题。`;
+        } else {
+            reportHtml += `需要加强，建议重新学习。`;
+        }
+        reportHtml += `</div>`;
+        
+        document.getElementById('questionArea').innerHTML = reportHtml;
+        document.getElementById('stepProgress').innerHTML = '';
+        document.getElementById('btnGroup').innerHTML = `<button class="btn-next btn-submit" onclick="closeModalAndRefresh()">确认完成</button>`;
+    }
+
+    function closeModalAndRefresh() {
+        document.getElementById('modal').style.display = 'none';
+        renderMainView();
+    }
+
+    function showHistory() {
+        if (userRecords.length === 0) {
+            alert('暂无学习记录');
+            return;
+        }
+        
+        let historyHtml = '';
+        for (const r of userRecords.slice().reverse()) {
+            historyHtml += `
+                <div class="history-item">
+                    <div class="history-title">${r.case_title}</div>
+                    <div class="history-time">${r.time}</div>
+                    <div>得分：${r.total_score}分</div>
+                </div>
+            `;
+        }
+        document.getElementById('historyList').innerHTML = historyHtml;
+        document.getElementById('historyModal').style.display = 'flex';
+    }
+
+    function closeHistory() {
+        document.getElementById('historyModal').style.display = 'none';
+    }
+
+    document.getElementById('modal').onclick = function(e) {
+        if (e.target === this) closeModalAndRefresh();
+    };
+    document.getElementById('historyModal').onclick = function(e) {
+        if (e.target === this) closeHistory();
+    };
+</script>
+</body>
+</html>
